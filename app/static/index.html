@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADA Corporation &middot; Cafe ordering</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/static/css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">&#9749;</span>
+        <span>
+          <h1>ADA Corporation</h1>
+          <p>Pvt. Ltd. &middot; Cafe ordering &middot; scan, order, track</p>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Main">
+        <span id="table-chip" class="table-chip hidden"></span>
+        <a href="/" class="active">Menu</a>
+        <a href="/staff">Staff board</a>
+        <a href="/docs">API docs</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <div class="layout">
+        <section aria-labelledby="menu-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="menu-heading">Today&rsquo;s menu</h2>
+              <p class="muted">Pick your favourites, we&rsquo;ll get them ready.</p>
+            </div>
+            <label class="search-box">
+              <span aria-hidden="true">&#128269;</span>
+              <input
+                id="search"
+                type="search"
+                placeholder="Search the menu"
+                autocomplete="off"
+                aria-label="Search the menu"
+              />
+            </label>
+          </div>
+
+          <div id="category-list" class="chips" role="group" aria-label="Menu categories"></div>
+
+          <div id="table-prompt" class="table-prompt">
+            <div>
+              <strong>At a table?</strong>
+              <span>Scan the QR code so your order goes to the right table.</span>
+            </div>
+            <button id="scan-open" class="btn btn-primary btn-small" type="button">
+              Scan QR
+            </button>
+          </div>
+
+          <div id="menu-grid" class="menu-grid" aria-live="polite"></div>
+          <p id="menu-error" class="form-error" role="alert"></p>
+        </section>
+
+        <aside class="cart panel" aria-labelledby="cart-heading">
+          <div class="cart-head">
+            <h2 id="cart-heading">Your order</h2>
+            <span id="cart-count" class="badge">0 items</span>
+          </div>
+
+          <div id="session-banner" class="session-banner hidden">
+            Ordering for <strong id="session-table-label"></strong>
+          </div>
+
+          <div id="cart-list" class="cart-list"></div>
+          <div id="cart-empty" class="cart-empty">
+            <span aria-hidden="true">&#129379;</span>
+            Your tray is empty. Add something tasty.
+          </div>
+
+          <form id="order-form" novalidate>
+            <input
+              id="customer-name"
+              maxlength="80"
+              placeholder="Your name (optional)"
+              autocomplete="name"
+            />
+            <input id="table-number" maxlength="10" placeholder="Table number (optional)" />
+            <textarea
+              id="notes"
+              maxlength="255"
+              rows="2"
+              placeholder="Notes for the kitchen (optional)"
+            ></textarea>
+
+            <div class="total-row">
+              <span>Total</span>
+              <strong id="cart-total">Rs 0.00</strong>
+            </div>
+
+            <p class="form-hint muted">Name, table and notes are optional.</p>
+            <p id="form-error" class="form-error" role="alert"></p>
+          </form>
+
+          <div id="session-orders-wrap" class="session-orders hidden">
+            <h3>Your orders</h3>
+            <div id="session-orders"></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="site-footer">
+        &copy; 2026 ADA Corporation Pvt. Ltd. All rights reserved.
+      </footer>
+    </main>
+
+    <!-- checkout bar: always reachable without scrolling -->
+    <div id="order-bar" class="order-bar hidden" role="region" aria-label="Checkout">
+      <div class="order-bar-inner">
+        <div class="order-bar-summary" aria-live="polite">
+          <span id="bar-count" class="order-bar-count">0 items</span>
+          <strong id="bar-total" class="order-bar-total">Rs 0.00</strong>
+        </div>
+        <button
+          id="place-order"
+          class="btn btn-primary btn-bar"
+          type="submit"
+          form="order-form"
+          disabled
+        >
+          Place order
+        </button>
+      </div>
+    </div>
+
+    <!-- live order tracker -->
+    <div id="tracker" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tracker-title">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Order</p>
+            <h2 id="tracker-title" class="order-number">&mdash;</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span id="tracker-status" class="badge">Pending</span>
+            <button id="tracker-close" class="btn btn-icon btn-ghost" type="button" aria-label="Close tracker">
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <div id="tracker-body">
+          <div class="tracker-meta" id="tracker-meta"></div>
+          <div id="tracker-cancelled" class="cancelled-banner hidden">This order was cancelled.</div>
+          <ol id="tracker-timeline" class="timeline"></ol>
+          <div class="order-items" id="tracker-items"></div>
+          <div class="total-row">
+            <span>Total</span>
+            <strong id="tracker-total">Rs 0.00</strong>
+          </div>
+          <div class="modal-actions">
+            <button id="tracker-alerts" class="btn btn-ghost hidden" type="button">
+              Notify me when ready
+            </button>
+            <button id="tracker-cancel" class="btn btn-danger hidden" type="button">Cancel order</button>
+            <button id="tracker-done" class="btn" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR scanner -->
+    <div
+      id="scanner"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="scanner-title"
+    >
+      <div class="modal scanner-modal">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Table</p>
+            <h2 id="scanner-title">Scan the QR code</h2>
+          </div>
+          <button id="scanner-close" class="btn btn-icon btn-ghost" type="button" aria-label="Close scanner">
+            &times;
+          </button>
+        </div>
+
+        <p id="scanner-hint" class="muted scanner-hint">
+          Point the camera at the QR card on your table.
+        </p>
+
+        <div id="scanner-live" class="scanner-live hidden">
+          <video id="scanner-video" playsinline muted></video>
+          <div class="scanner-frame" aria-hidden="true"></div>
+        </div>
+
+        <div id="scanner-fallback" class="scanner-fallback hidden">
+          <button id="scanner-photo" class="btn btn-primary" type="button">
+            Take a photo of the QR
+          </button>
+          <p class="muted scanner-hint">
+            Live camera needs HTTPS. On this Wi-Fi address, a photo works too.
+          </p>
+          <input id="scanner-file" type="file" accept="image/*" capture="environment" hidden />
+        </div>
+
+        <div class="scanner-manual">
+          <label for="table-code">Or type the table code printed under the QR</label>
+          <div class="scanner-manual-row">
+            <input
+              id="table-code"
+              maxlength="12"
+              placeholder="e.g. at6hcb"
+              autocapitalize="none"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="table-code-submit" class="btn" type="button">Go</button>
+          </div>
+        </div>
+
+        <p id="scanner-error" class="form-error" role="alert"></p>
+      </div>
+    </div>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script src="/static/vendor/jsQR.js" defer></script>
+    <script src="/static/js/app.js" defer></script>
+  </body>
+</html>

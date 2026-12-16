@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADA Corporation &middot; Staff board</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/static/css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/staff">
+        <span class="brand-mark" aria-hidden="true">&#9749;</span>
+        <span>
+          <h1>ADA Corporation &middot; Staff</h1>
+          <p>Pvt. Ltd. &middot; Live kitchen board</p>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Main">
+        <a href="/">Customer menu</a>
+        <a href="/staff" class="active">Staff board</a>
+        <a href="/staff/tables">Tables &amp; QR</a>
+        <a href="/docs">API docs</a>
+        <button id="logout" class="topnav-button" type="button">Log out</button>
+      </nav>
+    </header>
+
+    <main class="page">
+      <div class="section-head">
+        <div>
+          <h2>Order board</h2>
+          <p class="muted">Updates appear the moment a customer orders.</p>
+        </div>
+        <div class="toolbar">
+          <label class="filter-field">
+            <span>Table</span>
+            <select id="table-filter">
+              <option value="">All tables</option>
+            </select>
+          </label>
+          <button id="enable-alerts" class="btn btn-small" type="button">Enable alerts</button>
+          <span id="live-pill" class="live-pill offline"><span class="live-dot"></span>Connecting</span>
+          <button id="refresh" class="btn btn-small" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <section class="stats" aria-label="Order summary">
+        <div class="stat"><span>Pending</span><strong id="stat-pending">0</strong></div>
+        <div class="stat"><span>Preparing</span><strong id="stat-preparing">0</strong></div>
+        <div class="stat"><span>Ready</span><strong id="stat-ready">0</strong></div>
+        <div class="stat"><span>Completed sales</span><strong id="stat-sales">Rs 0.00</strong></div>
+      </section>
+
+      <div id="board" class="board" aria-live="polite"></div>
+      <div id="board-error" class="form-error" role="alert"></div>
+
+      <section class="cancelled-section">
+        <h2>Cancelled</h2>
+        <div id="cancelled-list" class="cancelled-list"></div>
+        <p id="cancelled-empty" class="muted">No cancelled orders.</p>
+      </section>
+
+      <footer class="site-footer">
+        &copy; 2026 ADA Corporation Pvt. Ltd. All rights reserved.
+      </footer>
+    </main>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script src="/static/js/staff.js" defer></script>
+  </body>
+</html>

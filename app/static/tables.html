@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADA Corporation &middot; Tables &amp; QR</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/static/css/app.css" />
+  </head>
+  <body>
+    <header class="topbar no-print">
+      <a class="brand" href="/staff">
+        <span class="brand-mark" aria-hidden="true">&#9749;</span>
+        <span>
+          <h1>ADA Corporation &middot; Tables</h1>
+          <p>Pvt. Ltd. &middot; Print a QR code for every table</p>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Main">
+        <a href="/staff">Staff board</a>
+        <a href="/" target="_blank" rel="noopener">Customer menu</a>
+        <a href="/docs">API docs</a>
+        <button id="logout" class="topnav-button" type="button">Log out</button>
+      </nav>
+    </header>
+
+    <main class="page">
+      <div class="section-head no-print">
+        <div>
+          <h2>Tables &amp; QR codes</h2>
+          <p class="muted">
+            Open this page on the laptop, print the cards, and stick one on each table.
+            Each QR opens the menu with that table already selected.
+          </p>
+        </div>
+        <div class="toolbar">
+          <button id="print" class="btn btn-primary btn-small" type="button">Print QR cards</button>
+        </div>
+      </div>
+
+      <form id="add-table-form" class="add-table no-print">
+        <input id="new-table-label" maxlength="30" placeholder="New table label, e.g. Table 9" required />
+        <button class="btn btn-small" type="submit">Add table</button>
+      </form>
+
+      <div id="qr-grid" class="qr-grid" aria-live="polite"></div>
+      <p id="tables-error" class="form-error" role="alert"></p>
+      <p class="muted no-print" style="margin-top: 18px">
+        If the laptop's Wi-Fi address changes, printed codes stop working.
+        Revisit this page and print again, or reserve a fixed IP.
+      </p>
+
+      <footer class="site-footer">
+        &copy; 2026 ADA Corporation Pvt. Ltd. All rights reserved.
+      </footer>
+    </main>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script src="/static/js/tables.js" defer></script>
+  </body>
+</html>
